@@ -4,20 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VoltGrid — 2D-песочница и симулятор электрика</title>
-<meta name="description" content="VoltGrid — 2D-песочница и симулятор электрика с онлайн-лобби до 12 игроков, 138 предметами, мини-играми и редактором скинов. Скачать бесплатно для Windows (x64/x86), Android, Linux, macOS и WebGL.">
-<meta name="keywords" content="VoltGrid, ВольтГрид, симулятор электрика, 2D песочница, Энергомарафон, скачать VoltGrid, игра про электрику, Android APK, Windows">
+<meta name="description" content="VoltGrid — инди 2D-песочница и симулятор электрика с онлайн-лобби до 12 игроков, 138 предметами и редактором скинов. Скачать бесплатно для Windows, Android, Linux, macOS и WebGL.">
+<meta name="keywords" content="VoltGrid, ВольтГрид, симулятор электрика, 2D песочница, Энергомарафон, скачать VoltGrid, Android APK, Windows">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://lexashih2804-hue.github.io/voltgrid/">
 <link rel="icon" type="image/jpeg" href="preview.jpg">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lexashih2804-hue.github.io/voltgrid/">
-<meta property="og:title" content="VoltGrid 2.0 — Симулятор электрика и 2D-песочница">
-<meta property="og:description" content="Добывай ресурсы, строй энергосети, играй в онлайн-лобби по коду (до 12 игроков) и рисуй свой скин 16×16. Windows, Android, Linux, macOS, WebGL.">
+<meta property="og:title" content="VoltGrid — 2D-песочница и симулятор электрика">
+<meta property="og:description" content="Добывай руду, собирай энергосети, играй с друзьями по коду лобби. Бесплатно для Windows, Android, Linux, macOS и WebGL.">
 <meta property="og:image" content="https://lexashih2804-hue.github.io/voltgrid/preview.jpg">
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="VoltGrid 2.0 — Симулятор электрика">
-<meta name="twitter:description" content="2D-песочница и симулятор электрика с онлайн-мультиплеером. Скачать бесплатно для всех ОС.">
+<meta name="twitter:title" content="VoltGrid — Симулятор электрика">
+<meta name="twitter:description" content="2D-песочница про энергетику с мультиплеером. Скачать бесплатно.">
 <meta name="twitter:image" content="https://lexashih2804-hue.github.io/voltgrid/preview.jpg">
 <script type="application/ld+json">
 {
@@ -26,7 +26,7 @@
   "name": "VoltGrid",
   "url": "https://lexashih2804-hue.github.io/voltgrid/",
   "image": "https://lexashih2804-hue.github.io/voltgrid/preview.jpg",
-  "description": "2D-песочница и симулятор электрика с онлайн-лобби до 12 игроков, 138 предметами, мини-играми и редактором скинов 16×16.",
+  "description": "2D-песочница и симулятор электрика с онлайн-лобби до 12 игроков, 138 предметами и редактором скинов 16×16.",
   "genre": ["Sandbox", "Simulation", "Indie"],
   "operatingSystem": ["Windows", "Android", "Linux", "macOS", "Web Browser"],
   "applicationCategory": "Game",
@@ -37,485 +37,372 @@
 </script>
 <style>
   :root {
-    --bg: #080d16;
-    --bg-deep: #050911;
-    --panel: rgba(13, 20, 34, 0.88);
-    --panel-light: rgba(20, 32, 52, 0.92);
-    --border: rgba(88, 128, 178, 0.28);
-    --cyan: #38d8ff;
-    --cyan-dim: rgba(56, 216, 255, 0.12);
-    --emerald: #3ee596;
-    --emerald-dim: rgba(62, 229, 150, 0.12);
-    --gold: #facc15;
-    --warn: #f87171;
-    --text: #eaf3fb;
-    --dim: #8aa2bd;
-    --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --mono: 'Consolas', 'Courier New', monospace;
+    --bg: #0c1118;
+    --surface: #121923;
+    --surface-2: #17212e;
+    --line: #233041;
+    --blue: #58c7f3;
+    --green: #4ade80;
+    --text: #e6edf3;
+    --muted: #8b9bb0;
+    --danger: #f87171;
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    background: radial-gradient(circle at 20% 10%, rgba(56, 216, 255, 0.10), transparent 40%),
-                radial-gradient(circle at 80% 30%, rgba(62, 229, 150, 0.08), transparent 42%),
-                linear-gradient(180deg, #090f1c 0%, #070b14 100%);
+    background: var(--bg);
     color: var(--text);
-    font-family: var(--font);
-    line-height: 1.6;
-    overflow-x: hidden;
-    min-height: 100vh;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
   }
 
-  /* Пиксельная энергетическая сетка как в игре */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(56, 216, 255, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(56, 216, 255, 0.06) 1px, transparent 1px);
-    background-size: 44px 44px;
-    z-index: -1;
-    pointer-events: none;
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 0 20px;
   }
 
-  /* Верхняя панель навигации в стиле меню CS2 из игры */
-  nav {
+  /* Простая шапка как на нормальных инди-сайтах */
+  header.topbar {
+    border-bottom: 1px solid var(--line);
+    background: #0a0f15;
+  }
+  .topbar-inner {
+    height: 58px;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
-    padding: 0 5%;
-    height: 62px;
-    background: rgba(8, 14, 24, 0.88);
-    backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border);
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
-    position: sticky;
-    top: 0;
-    z-index: 60;
+    gap: 16px;
   }
-
   .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: 900;
-    font-size: 1.25rem;
-    letter-spacing: 2px;
-    color: var(--cyan);
-    text-decoration: none;
-  }
-
-  .brand img {
-    width: 30px;
-    height: 30px;
-    border-radius: 5px;
-    border: 1px solid var(--cyan);
-  }
-
-  .nav-links {
-    display: flex;
-    height: 100%;
-    list-style: none;
-    gap: 4px;
-  }
-
-  .nav-links a {
-    display: flex;
-    align-items: center;
-    height: 100%;
-    padding: 0 18px;
-    color: var(--dim);
-    text-decoration: none;
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    border-bottom: 3px solid transparent;
-    transition: all 0.2s ease;
-  }
-
-  .nav-links a:hover {
-    color: var(--text);
-    background: rgba(56, 216, 255, 0.08);
-    border-bottom-color: var(--cyan);
-  }
-
-  .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-
-  /* HERO в стиле главного меню игры */
-  .hero {
-    display: grid;
-    grid-template-columns: 1.25fr 0.75fr;
-    gap: 40px;
-    align-items: center;
-    padding: 86px 0 70px;
-  }
-
-  .hero-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    color: var(--emerald);
-    background: var(--emerald-dim);
-    border: 1px solid rgba(62, 229, 150, 0.35);
-    padding: 5px 12px;
-    margin-bottom: 18px;
-    letter-spacing: 1px;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--text);
+    text-decoration: none;
   }
+  .brand:hover { text-decoration: none; }
+  .brand img {
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    display: block;
+  }
+  nav.menu {
+    display: flex;
+    gap: 22px;
+    font-size: 14px;
+  }
+  nav.menu a { color: var(--muted); }
+  nav.menu a:hover { color: var(--text); text-decoration: none; }
 
+  /* Главный блок — сразу игра и кнопка скачать */
+  .hero {
+    padding: 56px 0 40px;
+  }
   .hero h1 {
-    font-size: clamp(3rem, 7vw, 5.2rem);
-    font-weight: 900;
-    letter-spacing: 4px;
-    line-height: 1;
-    color: #ffffff;
-    text-shadow: 0 0 36px rgba(56, 216, 255, 0.28);
+    font-size: clamp(34px, 5vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+    margin-bottom: 12px;
   }
-
-  .accent-bar {
-    width: 140px;
-    height: 4px;
-    background: linear-gradient(90deg, var(--cyan), var(--emerald));
-    margin: 14px 0 20px;
-    box-shadow: 0 0 14px rgba(56, 216, 255, 0.6);
+  .hero p.lead {
+    color: var(--muted);
+    font-size: 17px;
+    max-width: 640px;
+    margin-bottom: 24px;
   }
-
-  .hero p {
-    font-size: 1.08rem;
-    color: var(--dim);
-    max-width: 540px;
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
     margin-bottom: 30px;
   }
-
-  .btn-group { display: flex; gap: 14px; flex-wrap: wrap; }
-
   .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 14px 28px;
-    font-size: 0.92rem;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    text-decoration: none;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: all 0.2s ease;
-  }
-
-  .btn-play {
-    background: rgba(20, 62, 46, 0.95);
-    color: var(--emerald);
-    border-color: var(--emerald);
-    box-shadow: 0 0 24px rgba(62, 229, 150, 0.16);
-  }
-  .btn-play:hover {
-    background: var(--emerald);
-    color: #06130e;
-    transform: translateY(-2px);
-    box-shadow: 0 0 30px rgba(62, 229, 150, 0.45);
-  }
-
-  .btn-cyan {
-    background: var(--cyan-dim);
-    color: var(--cyan);
-    border-color: var(--cyan);
-  }
-  .btn-cyan:hover {
-    background: var(--cyan);
-    color: #05131c;
-    transform: translateY(-2px);
-    box-shadow: 0 0 26px rgba(56, 216, 255, 0.45);
-  }
-
-  .btn-outline {
-    background: var(--panel);
+    display: inline-block;
+    padding: 11px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
     color: var(--text);
-    border-color: var(--border);
+    cursor: pointer;
+    text-decoration: none;
   }
-  .btn-outline:hover {
-    border-color: var(--cyan);
-    color: var(--cyan);
+  .btn:hover { background: #1f2d3e; text-decoration: none; }
+  .btn-main {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #06121a;
   }
-
-  .btn-sm { width: 100%; padding: 11px 14px; font-size: 0.82rem; }
-
-  .hero-card {
-    background: var(--panel);
-    border: 1px solid var(--cyan);
-    padding: 18px;
-    box-shadow: 0 0 50px rgba(56, 216, 255, 0.16);
-    text-align: center;
+  .btn-main:hover { background: #7dd5f7; }
+  .hero-note {
+    font-size: 13px;
+    color: var(--muted);
   }
-
-  .hero-card img {
-    width: 100%;
-    max-width: 280px;
-    display: block;
-    margin: 0 auto 14px;
+  .hero-shot {
+    border: 1px solid var(--line);
     border-radius: 6px;
+    overflow: hidden;
+    background: #070b10;
+  }
+  .hero-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
-  .stats-mini {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    border-top: 1px solid var(--border);
-    padding-top: 14px;
+  /* Секции */
+  section {
+    padding: 46px 0;
+    border-top: 1px solid var(--line);
   }
-  .stat-val { font-size: 1.15rem; font-weight: 800; color: var(--cyan); font-family: var(--mono); }
-  .stat-lbl { font-size: 0.7rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.5px; }
-
-  section { padding: 64px 0; border-top: 1px solid var(--border); }
-
-  .sec-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 26px;
-    flex-wrap: wrap;
-    gap: 10px;
+  section h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 16px;
   }
-  .sec-head h2 {
-    font-size: 1.75rem;
-    font-weight: 900;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: #fff;
+  section p.sub {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 18px;
   }
-  .sec-head h2 span { color: var(--cyan); }
-  .sec-head p { color: var(--dim); font-size: 0.9rem; font-family: var(--mono); }
 
   /* Трейлер */
-  .trailer-frame {
-    background: var(--panel);
-    border: 1px solid var(--cyan);
-    padding: 12px;
-    box-shadow: 0 0 40px rgba(56, 216, 255, 0.14);
+  .video-box {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    background: #000;
   }
-  .trailer-frame video {
-    width: 100%;
+  .video-box video {
     display: block;
-    background: #040810;
+    width: 100%;
     aspect-ratio: 16 / 9;
   }
 
+  /* Короткий человеческий список */
+  .about-cols {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 32px;
+  }
+  .about-cols p {
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .changelog {
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 16px 20px;
+    font-size: 14px;
+  }
+  .changelog li {
+    padding: 5px 0;
+    border-bottom: 1px solid #1b2634;
+    color: #cdd6e0;
+  }
+  .changelog li:last-child { border-bottom: none; }
+  .changelog strong { color: var(--text); }
+
   /* Скриншоты */
-  .gallery-grid {
+  .shots {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-  }
-  .shot {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    overflow: hidden;
-    transition: border-color 0.2s, transform 0.2s;
-  }
-  .shot:hover { border-color: var(--cyan); transform: translateY(-2px); }
-  .shot img { width: 100%; display: block; aspect-ratio: 16 / 7; object-fit: cover; }
-  .shot-cap {
-    padding: 10px 14px;
-    font-size: 0.82rem;
-    color: var(--dim);
-    font-family: var(--mono);
-    border-top: 1px solid var(--border);
-  }
-
-  /* Особенности */
-  .features-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 16px;
-  }
-  .feat-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    padding: 22px;
-    border-top: 3px solid var(--cyan);
-  }
-  .feat-num { font-family: var(--mono); font-size: 0.8rem; color: var(--gold); margin-bottom: 8px; font-weight: 700; }
-  .feat-card h3 { font-size: 1.05rem; margin-bottom: 6px; }
-  .feat-card p { font-size: 0.88rem; color: var(--dim); }
-
-  /* Скачивание */
-  .os-recommend {
-    background: linear-gradient(135deg, rgba(62, 229, 150, 0.14), rgba(13, 20, 34, 0.94));
-    border: 1px solid var(--emerald);
-    padding: 26px 28px;
-    margin-bottom: 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    box-shadow: 0 0 36px rgba(62, 229, 150, 0.12);
-  }
-  .os-pill {
-    display: inline-block;
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    font-weight: 800;
-    background: var(--emerald);
-    color: #04120c;
-    padding: 3px 10px;
-    margin-bottom: 8px;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-  }
-  .os-recommend h3 { font-size: 1.35rem; margin-bottom: 4px; }
-  .os-recommend p { color: var(--dim); font-size: 0.9rem; }
-
-  .downloads-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 16px;
-  }
-  .dl-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
     gap: 14px;
-    transition: border-color 0.2s, transform 0.2s;
   }
-  .dl-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
-  .dl-card.recommended {
-    border-color: var(--emerald);
-    background: linear-gradient(180deg, rgba(62, 229, 150, 0.08), var(--panel));
+  .shots figure {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
   }
-  .dl-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .dl-title { font-weight: 800; font-size: 1.05rem; }
-  .dl-arch { font-family: var(--mono); font-size: 0.74rem; color: var(--cyan); margin-top: 2px; }
-  .dl-rec-pill {
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    font-weight: 800;
-    background: var(--emerald);
-    color: #04120c;
-    padding: 2px 8px;
+  .shots img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+  }
+  .shots figcaption {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 8px 12px;
+  }
+
+  /* Таблица скачиваний — честно, компактно, понятно */
+  .rec-line {
+    background: var(--surface);
+    border: 1px solid var(--blue);
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .rec-line small {
+    display: block;
+    font-size: 12px;
+    color: var(--blue);
+    margin-bottom: 2px;
+  }
+  .rec-line strong { font-size: 16px; }
+
+  .dl-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 14px;
+  }
+  .dl-table th,
+  .dl-table td {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid #1b2634;
+    vertical-align: middle;
+  }
+  .dl-table th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+    background: #0f161f;
+  }
+  .dl-table tr:last-child td { border-bottom: none; }
+  .dl-table tr.is-rec td { background: rgba(88, 199, 243, 0.06); }
+  .dl-table .muted { color: var(--muted); font-size: 13px; }
+  .dl-table .tag-rec {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--green);
+  }
+  .dl-btn {
+    padding: 6px 14px;
+    font-size: 13px;
     white-space: nowrap;
   }
-  .dl-desc { font-size: 0.85rem; color: var(--dim); }
 
-  /* Обратная связь */
-  .feedback-box {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    padding: 30px;
+  /* Форма обратной связи */
+  form.fb {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 20px;
+    display: grid;
+    gap: 12px;
+    max-width: 680px;
   }
-  .fb-grid { display: grid; gap: 16px; margin-top: 20px; }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .form-group { display: grid; gap: 6px; }
-  .form-group label {
-    font-family: var(--mono);
-    font-size: 0.74rem;
-    color: var(--cyan);
-    text-transform: uppercase;
-    letter-spacing: 1px;
+  .fb-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }
-  .form-input {
+  .fb label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .fb input,
+  .fb select,
+  .fb textarea {
     width: 100%;
-    background: var(--bg-deep);
-    border: 1px solid var(--border);
-    padding: 12px 14px;
+    padding: 9px 11px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
     color: var(--text);
-    font-family: var(--mono);
-    font-size: 0.92rem;
-    outline: none;
+    font-family: inherit;
+    font-size: 14px;
   }
-  .form-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px var(--cyan-dim); }
-  textarea.form-input { resize: vertical; min-height: 110px; }
-  .error-message { font-family: var(--mono); font-size: 0.75rem; color: var(--warn); display: none; }
-  .error-message.visible { display: block; }
-  .fb-status { font-family: var(--mono); font-size: 0.85rem; }
-  .fb-status.ok { color: var(--emerald); }
-  .fb-status.err { color: var(--warn); }
+  .fb input:focus,
+  .fb select:focus,
+  .fb textarea:focus {
+    outline: none;
+    border-color: var(--blue);
+  }
+  .fb textarea { resize: vertical; min-height: 96px; }
+  .fb-status { font-size: 13px; }
+  .fb-status.ok { color: var(--green); }
+  .fb-status.err { color: var(--danger); }
 
   footer {
-    padding: 40px 0;
-    border-top: 1px solid var(--border);
-    text-align: center;
-    font-family: var(--mono);
-    font-size: 0.82rem;
-    color: var(--dim);
+    border-top: 1px solid var(--line);
+    padding: 28px 0;
+    font-size: 13px;
+    color: var(--muted);
   }
-  footer a { color: var(--cyan); text-decoration: none; }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
 
-  @media (max-width: 820px) {
-    .nav-links { display: none; }
-    .hero { grid-template-columns: 1fr; padding: 54px 0 44px; }
-    .gallery-grid, .row2 { grid-template-columns: 1fr; }
-    .os-recommend { flex-direction: column; align-items: stretch; }
-    .feedback-box { padding: 20px; }
+  @media (max-width: 720px) {
+    nav.menu { display: none; }
+    .about-cols, .shots, .fb-row { grid-template-columns: 1fr; }
+    .dl-table th:nth-child(3), .dl-table td:nth-child(3) { display: none; }
   }
 </style>
 </head>
 <body>
 
-<nav>
-  <a href="#" class="brand">
-    <img src="preview.jpg" alt="VoltGrid">
-    VOLTGRID
-  </a>
-  <ul class="nav-links">
-    <li><a href="#trailer">Трейлер</a></li>
-    <li><a href="#gallery">Скриншоты</a></li>
-    <li><a href="#features">Особенности</a></li>
-    <li><a href="#download">Скачать</a></li>
-    <li><a href="#feedback">Связь</a></li>
-  </ul>
-</nav>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a href="#" class="brand">
+      <img src="preview.jpg" alt="VoltGrid">
+      VoltGrid
+    </a>
+    <nav class="menu">
+      <a href="#trailer">Трейлер</a>
+      <a href="#about">Об игре</a>
+      <a href="#screens">Скриншоты</a>
+      <a href="#download">Скачать</a>
+      <a href="#feedback">Баг-репорт</a>
+    </nav>
+  </div>
+</header>
 
-<div class="container">
+<main class="wrap">
 
-  <header class="hero">
-    <div>
-      <div class="hero-badge">● VOLTGRID 2.0 · ONLINE · 138 ПРЕДМЕТОВ</div>
-      <h1>VOLTGRID</h1>
-      <div class="accent-bar"></div>
-      <p>
-        2D-песочница и симулятор электрика: добывай руду и энергокристаллы, строй энергосети,
-        проходи мини-игры и играй с друзьями в онлайн-лобби по коду — без IP и локальной сети.
-      </p>
-      <div class="btn-group">
-        <a href="#download" class="btn btn-play" id="heroDownloadBtn">▶ СКАЧАТЬ</a>
-        <a href="#trailer" class="btn btn-cyan">СМОТРЕТЬ ТРЕЙЛЕР</a>
-      </div>
+  <div class="hero">
+    <h1>VoltGrid</h1>
+    <p class="lead">
+      2D-песочница про электрику: копай руду и энергокристаллы, собирай станки, подключай свет
+      и играй с друзьями в онлайн-лобби по коду.
+    </p>
+    <div class="hero-actions">
+      <a href="#download" class="btn btn-main" id="heroDl">Скачать VoltGrid</a>
+      <a href="#trailer" class="btn">Смотреть трейлер</a>
+      <span class="hero-note">v2.0 · бесплатно · <span id="dlCount">—</span> скачиваний</span>
     </div>
-    <div class="hero-card">
-      <img src="preview.jpg" alt="VoltGrid Logo">
-      <div class="stats-mini">
-        <div>
-          <div class="stat-val">138</div>
-          <div class="stat-lbl">Предметов</div>
-        </div>
-        <div>
-          <div class="stat-val">124</div>
-          <div class="stat-lbl">Рецепта</div>
-        </div>
-        <div>
-          <div class="stat-val" id="countValue">—</div>
-          <div class="stat-lbl">Скачиваний</div>
-        </div>
-      </div>
+    <div class="hero-shot">
+      <img src="shot_play.png" alt="Скриншот VoltGrid">
     </div>
-  </header>
+  </div>
 
   <section id="trailer">
-    <div class="sec-head">
-      <h2><span>//</span> ОФИЦИАЛЬНЫЙ ТРЕЙЛЕР</h2>
-      <p>28 сек · HD · со звуком</p>
-    </div>
-    <div class="trailer-frame">
+    <h2>Трейлер</h2>
+    <div class="video-box">
       <video controls playsinline preload="metadata">
         <source src="VoltGrid_Trailer.mp4" type="video/mp4">
         Ваш браузер не поддерживает видео.
@@ -523,126 +410,124 @@
     </div>
   </section>
 
-  <section id="gallery">
-    <div class="sec-head">
-      <h2><span>//</span> СКРИНШОТЫ ИЗ ИГРЫ</h2>
-      <p>Живые кадры VoltGrid 2.0</p>
-    </div>
-    <div class="gallery-grid">
-      <div class="shot">
-        <img src="shot_menu.png" alt="Главное меню VoltGrid" loading="lazy">
-        <div class="shot-cap">01 · Главное меню в стиле CS2 с живым миром</div>
+  <section id="about">
+    <h2>Об игре</h2>
+    <div class="about-cols">
+      <div>
+        <p>
+          Начинаешь на дороге у автобусной остановки с пустым инвентарём: рубишь дерево, делаешь доски,
+          верстак и первую кирку, спускаешься под землю за углём, медью, железом и энергокристаллами.
+        </p>
+        <p>
+          В городе можно устроиться электриком (через собеседование), выполнять вызовы по телефону,
+          подключать лампы в мини-игре проводов и строить дома.
+        </p>
+        <p>
+          Игру делаю для областного этапа конкурса «Энергомарафон». Пиши, если найдёшь баг — всё читаю и чиню.
+        </p>
       </div>
-      <div class="shot">
-        <img src="shot_play.png" alt="Геймплей на Поверхности" loading="lazy">
-        <div class="shot-cap">02 · Поверхность: дорога, машины, остановка и энергокристаллы</div>
-      </div>
-      <div class="shot">
-        <img src="shot_lobby.png" alt="Онлайн-лобби VoltGrid" loading="lazy">
-        <div class="shot-cap">03 · Онлайн-лобби: пароль, до 12 игроков, PvP и выбор сейва</div>
-      </div>
-      <div class="shot">
-        <img src="shot_book.png" alt="Книга рецептов VoltGrid" loading="lazy">
-        <div class="shot-cap">04 · Книга рецептов (124 рецепта, все доступны с нуля)</div>
-      </div>
+      <ul class="changelog">
+        <li><strong>Мультиплеер:</strong> лобби по 4-значному коду, пароль, PvP, до 12 игроков</li>
+        <li><strong>Предметы:</strong> 138 предметов и 124 рецепта (проверены без тупиков)</li>
+        <li><strong>Иконки:</strong> пиксель-арт иконки 16×16 для всех предметов</li>
+        <li><strong>Персонаж:</strong> шапки, очки, костюмы и рисование скина 16×16</li>
+        <li><strong>Телефон:</strong> стик «ЛОМАТЬ», тап по слотам и кнопка рецептов</li>
+        <li><strong>Сейвы:</strong> 3 слота + автосохранение каждые 60 секунд</li>
+      </ul>
     </div>
   </section>
 
-  <section id="features">
-    <div class="sec-head">
-      <h2><span>//</span> ОСОБЕННОСТИ ВЕРСИИ 2.0</h2>
-      <p>Подготовлено для областного этапа «Энергомарафона»</p>
-    </div>
-    <div class="features-grid">
-      <div class="feat-card">
-        <div class="feat-num">01 · МУЛЬТИПЛЕЕР</div>
-        <h3>Онлайн-лобби без IP</h3>
-        <p>4-значный код комнаты, пароль, ник, выбор слота сохранения, PvP и до 12 игроков по Wi-Fi или 4G.</p>
-      </div>
-      <div class="feat-card">
-        <div class="feat-num">02 · КРАФТ</div>
-        <h3>138 предметов и 124 рецепта</h3>
-        <p>Электрика, платы, батареи, солнечные панели, ветряки, инструменты и Кубок Энергомарафона.</p>
-      </div>
-      <div class="feat-card">
-        <div class="feat-num">03 · КАСТОМИЗАЦИЯ</div>
-        <h3>Скин-редактор 16×16</h3>
-        <p>Меняй каску, корону, очки, визор и костюм — или нарисуй собственного пиксельного героя.</p>
-      </div>
-      <div class="feat-card">
-        <div class="feat-num">04 · МОБИЛЬНОЕ</div>
-        <h3>Стик «ЛОМАТЬ» и хотбар</h3>
-        <p>Удобное сенсорное управление с направленным стиком копания, тапом по слотам и книгой рецептов.</p>
-      </div>
+  <section id="screens">
+    <h2>Скриншоты</h2>
+    <div class="shots">
+      <figure>
+        <img src="shot_menu.png" alt="Меню VoltGrid" loading="lazy">
+        <figcaption>Главное меню с живым миром на фоне</figcaption>
+      </figure>
+      <figure>
+        <img src="shot_lobby.png" alt="Онлайн-лобби VoltGrid" loading="lazy">
+        <figcaption>Онлайн-лобби: код, пароль, лимит игроков и выбор сейва</figcaption>
+      </figure>
+      <figure>
+        <img src="shot_book.png" alt="Книга рецептов VoltGrid" loading="lazy">
+        <figcaption>Книга рецептов (124 рецепта, 7 страниц)</figcaption>
+      </figure>
+      <figure>
+        <img src="shot_play.png" alt="Геймплей VoltGrid" loading="lazy">
+        <figcaption>Поверхность: дорога, машины, остановка и шахта внизу</figcaption>
+      </figure>
     </div>
   </section>
 
   <section id="download">
-    <div class="sec-head">
-      <h2><span>//</span> СКАЧАТЬ VOLTGRID</h2>
-      <p>Прямые ссылки · GitHub Releases v2.0</p>
-    </div>
+    <h2>Скачать</h2>
+    <p class="sub">Файлы лежат на GitHub Releases — скачивание начинается сразу, без рекламы и файлообменников.</p>
 
-    <div class="os-recommend" id="osRecommendBox">
+    <div class="rec-line">
       <div>
-        <span class="os-pill" id="osDetectedBadge">Определяем вашу ОС...</span>
-        <h3 id="osRecTitle">Выберите сборку ниже</h3>
-        <p id="osRecDesc">Мы автоматически подберём оптимальную версию для вашего устройства.</p>
+        <small id="osLabel">Определяем систему...</small>
+        <strong id="osTitle">VoltGrid 2.0</strong>
       </div>
-      <a href="#" class="btn btn-play" id="osRecBtn">▶ СКАЧАТЬ</a>
+      <a href="#" class="btn btn-main" id="osBtn">Скачать</a>
     </div>
 
-    <div class="downloads-grid" id="downloadsGrid"></div>
+    <table class="dl-table">
+      <thead>
+        <tr>
+          <th>Версия</th>
+          <th>Платформа</th>
+          <th>Размер</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="dlRows"></tbody>
+    </table>
   </section>
 
   <section id="feedback">
-    <div class="sec-head">
-      <h2><span>//</span> ОБРАТНАЯ СВЯЗЬ</h2>
-      <p>Нашёл баг или есть идея? Напиши разработчику</p>
-    </div>
-    <div class="feedback-box">
-      <form id="feedbackForm" novalidate class="fb-grid">
-        <div class="row2">
-          <div class="form-group">
-            <label for="fbName">Ник или имя</label>
-            <input class="form-input" id="fbName" type="text" placeholder="Как к тебе обращаться">
-          </div>
-          <div class="form-group">
-            <label for="fbContact">Контакт для ответа</label>
-            <input class="form-input" id="fbContact" type="text" placeholder="email или telegram">
-          </div>
+    <h2>Написать о баге или идее</h2>
+    <form class="fb" id="fbForm" novalidate>
+      <div class="fb-row">
+        <div>
+          <label for="fbName">Ник</label>
+          <input id="fbName" type="text" placeholder="Необязательно">
         </div>
-        <div class="form-group">
-          <label for="fbTopic">Тема</label>
-          <select class="form-input" id="fbTopic">
-            <option>Баг в сборке</option>
-            <option>Идея / предложение</option>
-            <option>Вопрос по игре</option>
-            <option>Другое</option>
-          </select>
+        <div>
+          <label for="fbContact">Как ответить</label>
+          <input id="fbContact" type="text" placeholder="Telegram или почта">
         </div>
-        <div class="form-group">
-          <label for="fbMessage">Сообщение *</label>
-          <textarea class="form-input" id="fbMessage" rows="4" placeholder="Опиши проблему или идею..."></textarea>
-          <span class="error-message" id="fbMessageError">Напиши хотя бы пару слов</span>
-        </div>
-        <button type="submit" class="btn btn-cyan" id="fbSubmit" style="justify-self:start">ОТПРАВИТЬ</button>
-        <div class="fb-status" id="fbStatus"></div>
-      </form>
-    </div>
+      </div>
+      <div>
+        <label for="fbTopic">Тема</label>
+        <select id="fbTopic">
+          <option>Баг</option>
+          <option>Идея</option>
+          <option>Вопрос</option>
+        </select>
+      </div>
+      <div>
+        <label for="fbMsg">Сообщение</label>
+        <textarea id="fbMsg" placeholder="Что случилось или что добавить..."></textarea>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <button type="submit" class="btn btn-main" id="fbBtn">Отправить</button>
+        <span class="fb-status" id="fbStatus"></span>
+      </div>
+    </form>
   </section>
 
-</div>
+</main>
 
 <footer>
-  <div class="container">
-    © 2026 <strong>VoltGrid 2.0</strong> · School11 · <a href="https://github.com/lexashih2804-hue/voltgrid" target="_blank" rel="noopener">GitHub</a>
+  <div class="wrap footer-inner">
+    <span>VoltGrid 2.0 · School11</span>
+    <span><a href="https://github.com/lexashih2804-hue/voltgrid" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/lexashih2804-hue/voltgrid/releases/tag/v2.0" target="_blank" rel="noopener">Все файлы (v2.0)</a></span>
   </div>
 </footer>
 
 <script>
 (function () {
-  var DOWNLOAD_LINKS = {
+  var LINKS = {
     win64:   'https://github.com/lexashih2804-hue/voltgrid/releases/download/v2.0/VoltGrid-Windows-x64.zip',
     win86:   'https://github.com/lexashih2804-hue/voltgrid/releases/download/v2.0/VoltGrid-Windows-x86.zip',
     android: 'https://github.com/lexashih2804-hue/voltgrid/releases/download/v2.0/VoltGrid.apk',
@@ -652,19 +537,19 @@
   };
 
   var BUILDS = [
-    { id: 'win64',   name: 'Windows (64-bit)',   arch: 'x86_64 · DX11 · 34.4 МБ',       desc: 'Для Windows 10 / 11 (рекомендуется для большинства ПК).', btn: 'Скачать .zip' },
-    { id: 'win86',   name: 'Windows (32-bit)',   arch: 'x86 · Windows 7+ · 21.7 МБ',    desc: 'Для старых 32-битных ПК и Windows 7 / 8.',                btn: 'Скачать x86' },
-    { id: 'android', name: 'Android',            arch: 'APK · ARMv7+ARM64 · 39.4 МБ',   desc: 'Стик «ЛОМАТЬ», тап по слотам, онлайн-лобби.',             btn: 'Скачать .apk' },
-    { id: 'linux',   name: 'Linux (64-bit)',     arch: 'x86_64 · 31.3 МБ',              desc: 'Нативная сборка для Ubuntu, Debian, Arch.',               btn: 'Скачать Linux' },
-    { id: 'macos',   name: 'macOS',              arch: 'Universal .app · 25.3 МБ',      desc: 'Сборка для компьютеров Apple Mac.',                       btn: 'Скачать macOS' },
-    { id: 'webgl',   name: 'WebGL (в браузере)', arch: 'HTML5 · 12.0 МБ',               desc: 'Версия для запуска в браузере на любом устройстве.',      btn: 'Скачать WebGL' }
+    { id: 'win64',   name: 'Windows (64-bit)', info: 'Windows 10 / 11',       size: '34.4 МБ', file: 'ZIP' },
+    { id: 'win86',   name: 'Windows (32-bit)', info: 'Windows 7 / 8 / x86',   size: '21.7 МБ', file: 'ZIP' },
+    { id: 'android', name: 'Android',          info: 'ARMv7 + ARM64',         size: '39.4 МБ', file: 'APK' },
+    { id: 'linux',   name: 'Linux (64-bit)',   info: 'Ubuntu / Debian / Arch', size: '31.3 МБ', file: 'ZIP' },
+    { id: 'macos',   name: 'macOS',            info: 'Universal .app',        size: '25.3 МБ', file: 'ZIP' },
+    { id: 'webgl',   name: 'WebGL',            info: 'Запуск в браузере',     size: '12.0 МБ', file: 'ZIP' }
   ];
 
   function detectOS(cb) {
     var ua = (navigator.userAgent || '').toLowerCase();
     var plat = (navigator.platform || '').toLowerCase();
     if (/android/.test(ua)) return cb('android', 'Android');
-    if (/iphone|ipad|ipod/.test(ua)) return cb('webgl', 'iOS (iPhone / iPad)');
+    if (/iphone|ipad|ipod/.test(ua)) return cb('webgl', 'iOS');
     if (/mac/.test(plat) || /mac os x/.test(ua)) return cb('macos', 'macOS');
     if (/linux/.test(plat) && !/android/.test(ua)) return cb('linux', 'Linux');
     if (/win/.test(plat) || /windows/.test(ua)) {
@@ -672,104 +557,86 @@
       var is64 = /wow64|win64|x64|amd64/.test(ua);
       if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
         navigator.userAgentData.getHighEntropyValues(['bitness'])
-          .then(function (v) {
-            cb((isWin7 || v.bitness === '32') ? 'win86' : 'win64', (isWin7 || v.bitness === '32') ? 'Windows (32-bit / Win7)' : 'Windows (64-bit)');
-          })
-          .catch(function () {
-            cb((isWin7 || !is64) ? 'win86' : 'win64', (isWin7 || !is64) ? 'Windows (32-bit / Win7)' : 'Windows (64-bit)');
-          });
+          .then(function (v) { cb((isWin7 || v.bitness === '32') ? 'win86' : 'win64', (isWin7 || v.bitness === '32') ? 'Windows 32-bit' : 'Windows 64-bit'); })
+          .catch(function () { cb((isWin7 || !is64) ? 'win86' : 'win64', (isWin7 || !is64) ? 'Windows 32-bit' : 'Windows 64-bit'); });
         return;
       }
-      return cb((isWin7 || !is64) ? 'win86' : 'win64', (isWin7 || !is64) ? 'Windows (32-bit / Win7)' : 'Windows (64-bit)');
+      return cb((isWin7 || !is64) ? 'win86' : 'win64', (isWin7 || !is64) ? 'Windows 32-bit' : 'Windows 64-bit');
     }
-    return cb('webgl', 'Неизвестная ОС');
+    return cb('webgl', 'Браузер');
   }
 
-  function renderDownloads(recId, osLabel) {
+  function render(recId, osName) {
     var rec = BUILDS.find(function (b) { return b.id === recId; }) || BUILDS[0];
-    document.getElementById('osDetectedBadge').textContent = 'ВАША ОС: ' + osLabel;
-    document.getElementById('osRecTitle').textContent = 'Рекомендуем: ' + rec.name;
-    document.getElementById('osRecDesc').textContent = rec.desc + ' (' + rec.arch + ')';
-    var recBtn = document.getElementById('osRecBtn');
-    recBtn.href = DOWNLOAD_LINKS[rec.id];
-    recBtn.setAttribute('download', '');
-    recBtn.textContent = '▶ ' + rec.btn;
-    recBtn.addEventListener('click', function () { updateCounter(true); });
-    document.getElementById('heroDownloadBtn').textContent = '▶ СКАЧАТЬ (' + rec.name + ')';
+    document.getElementById('osLabel').textContent = 'Твоя система: ' + osName;
+    document.getElementById('osTitle').textContent = 'Подойдёт ' + rec.name + ' (' + rec.size + ')';
+    var osBtn = document.getElementById('osBtn');
+    osBtn.href = LINKS[rec.id];
+    osBtn.setAttribute('download', '');
+    osBtn.textContent = 'Скачать ' + rec.file;
+    osBtn.addEventListener('click', function () { hitCounter(true); });
 
-    var grid = document.getElementById('downloadsGrid');
-    grid.innerHTML = '';
+    document.getElementById('heroDl').textContent = 'Скачать для ' + rec.name;
+
+    var tbody = document.getElementById('dlRows');
+    tbody.innerHTML = '';
     BUILDS.forEach(function (b) {
       var isRec = b.id === recId;
-      var card = document.createElement('div');
-      card.className = 'dl-card' + (isRec ? ' recommended' : '');
-      card.innerHTML =
-        '<div>' +
-          '<div class="dl-head">' +
-            '<div><div class="dl-title">' + b.name + '</div><div class="dl-arch">' + b.arch + '</div></div>' +
-            (isRec ? '<span class="dl-rec-pill">ВАША ОС</span>' : '') +
-          '</div>' +
-          '<p class="dl-desc" style="margin-top:10px">' + b.desc + '</p>' +
-        '</div>' +
-        '<a class="btn btn-sm ' + (isRec ? 'btn-play' : 'btn-outline') + '" href="' + DOWNLOAD_LINKS[b.id] + '" download>' + b.btn + '</a>';
-      card.querySelector('a').addEventListener('click', function () { updateCounter(true); });
-      grid.appendChild(card);
+      var tr = document.createElement('tr');
+      if (isRec) tr.className = 'is-rec';
+      tr.innerHTML =
+        '<td><strong>' + b.name + '</strong>' + (isRec ? '<span class="tag-rec">рекомендуем</span>' : '') + '</td>' +
+        '<td class="muted">' + b.info + '</td>' +
+        '<td class="muted">' + b.size + '</td>' +
+        '<td style="text-align:right"><a class="btn dl-btn' + (isRec ? ' btn-main' : '') + '" href="' + LINKS[b.id] + '" download>Скачать</a></td>';
+      tr.querySelector('a').addEventListener('click', function () { hitCounter(true); });
+      tbody.appendChild(tr);
     });
   }
 
-  detectOS(renderDownloads);
+  detectOS(render);
 
-  var countValue = document.getElementById('countValue');
-  function updateCounter(isHit) {
-    if (!countValue) return;
-    fetch('https://api.countapi.xyz/' + (isHit ? 'hit' : 'get') + '/voltgrid-official/downloads')
-      .then(function (r) { if (!r.ok) throw new Error('api'); return r.json(); })
-      .then(function (d) { countValue.textContent = d.value.toLocaleString('ru-RU'); })
+  var dlCount = document.getElementById('dlCount');
+  function hitCounter(inc) {
+    if (!dlCount) return;
+    fetch('https://api.countapi.xyz/' + (inc ? 'hit' : 'get') + '/voltgrid-official/downloads')
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) { dlCount.textContent = d.value.toLocaleString('ru-RU'); })
       .catch(function () {
-        var local = parseInt(localStorage.getItem('voltgrid_local_downloads') || '142', 10);
-        if (isHit) { local++; localStorage.setItem('voltgrid_local_downloads', String(local)); }
-        countValue.textContent = local.toLocaleString('ru-RU');
+        var n = parseInt(localStorage.getItem('voltgrid_local_downloads') || '142', 10);
+        if (inc) { n++; localStorage.setItem('voltgrid_local_downloads', String(n)); }
+        dlCount.textContent = n.toLocaleString('ru-RU');
       });
   }
-  updateCounter(false);
+  hitCounter(false);
 
-  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
-    a.addEventListener('click', function (e) {
-      var target = document.querySelector(this.getAttribute('href'));
-      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
-    });
-  });
-
-  var FB_EMAIL = 'katsmaus242@gmail.com';
-  var form = document.getElementById('feedbackForm');
+  var form = document.getElementById('fbForm');
   if (form) {
-    var msg = document.getElementById('fbMessage');
-    var msgErr = document.getElementById('fbMessageError');
-    var btn = document.getElementById('fbSubmit');
-    var statusEl = document.getElementById('fbStatus');
-    msg.addEventListener('input', function () { msgErr.classList.remove('visible'); });
+    var msg = document.getElementById('fbMsg');
+    var st = document.getElementById('fbStatus');
+    var btn = document.getElementById('fbBtn');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var message = msg.value.trim();
-      if (message.length < 5) { msgErr.classList.add('visible'); return; }
+      var text = msg.value.trim();
+      if (text.length < 4) { st.className = 'fb-status err'; st.textContent = 'Напиши пару слов.'; return; }
       btn.disabled = true;
-      statusEl.className = 'fb-status';
-      statusEl.textContent = 'Отправляю...';
-      fetch('https://formsubmit.co/ajax/' + FB_EMAIL, {
+      st.className = 'fb-status';
+      st.textContent = 'Отправляется...';
+      fetch('https://formsubmit.co/ajax/katsmaus242@gmail.com', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
           name: document.getElementById('fbName').value.trim() || 'Аноним',
           contact: document.getElementById('fbContact').value.trim() || 'не указан',
-          topic: document.getElementById('fbTopic').value || 'Другое',
-          message: message,
-          _subject: 'VoltGrid 2.0: обратная связь',
+          topic: document.getElementById('fbTopic').value,
+          message: text,
+          _subject: 'VoltGrid: сообщение с сайта',
           _captcha: 'false'
         })
       })
-      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-      .then(function () { form.reset(); statusEl.className = 'fb-status ok'; statusEl.textContent = 'Сообщение отправлено. Спасибо!'; })
-      .catch(function () { statusEl.className = 'fb-status err'; statusEl.textContent = 'Не удалось отправить. Попробуйте позже.'; })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function () { form.reset(); st.className = 'fb-status ok'; st.textContent = 'Отправлено, спасибо!'; })
+      .catch(function () { st.className = 'fb-status err'; st.textContent = 'Не отправилось, попробуй позже.'; })
       .finally(function () { btn.disabled = false; });
     });
   }
